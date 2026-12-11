@@ -90,14 +90,15 @@ variables:
     description: Core API URL the Vite dev server proxies /v1 to. Set it in the shell, not in .env.local.
     docs: /ui/developer/running-locally
   - name: TRIGGER_API_KEY
-    repos: [core, ui]
+    repos: [core, ui, worker]
     default: null
     required: yes, for every trigger and job write
     secret: true
     description: >-
       Shared key for the API's write endpoints. The API returns 500 on those routes without it;
-      core's jobs send it, and the UI's nginx (or the Vite dev proxy) adds it as X-API-Key. Never
-      expose it as a VITE_ variable.
+      core's jobs send it, and the UI's nginx (or the Vite dev proxy) adds it as X-API-Key. The
+      worker sends it to report how an outgoing offer ended; without it, those reports are
+      skipped. Never expose it as a VITE_ variable.
     docs: /ui/auth
 
   # ESPN league and session
