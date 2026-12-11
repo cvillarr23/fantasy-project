@@ -144,7 +144,7 @@ flowchart LR
 |---|---|
 | Images | Each service repo's CI publishes a container image for core, the worker and the UI. Pin `images.*.digest` in your values for repeatable installs. |
 | Chart | `helm install` renders every service, store, the job launcher and its catalog into one namespace. A GitOps tool such as Argo CD can sync the same chart. |
-| Secrets | With `secrets.provider: existing`, you create the Kubernetes Secrets yourself. With `externalSecrets`, External Secrets Operator fills them from `<secret-store>`. No credential is committed. |
+| Secrets | With `secrets.provider: existing`, you create the Kubernetes Secrets yourself. With `secrets.provider: externalSecrets`, External Secrets Operator fills them from `<secret-store>`. No credential is committed. |
 | Launched Jobs | The launcher starts every job, including the draft listener and room connector, from the same pinned `CORE_IMAGE` and `WORKER_IMAGE`. |
 | Draft day | Add `values-draft-day.yaml` after your values file for CPU and memory headroom and a warm worker. |
 
