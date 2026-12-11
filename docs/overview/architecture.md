@@ -167,7 +167,7 @@ A configuration change, such as turning on `AUTO_PUBLISH_IR_MOVES`, is a change 
 - ESPN's endpoints, page selectors and draft WebSocket are unofficial and can change without notice. Bots fail closed, so a change stops the affected action until the worker is updated. See [ESPN reverse-engineering](/worker/espn-reverse-engineering).
 - Every ESPN write needs valid `espn_s2` and `SWID` cookies, and they expire. The weekly `espn-session-healthcheck` job warns you first; [refresh the cookies](/worker/bots/session-health) when it fails.
 - Only `/v1/trigger/*` and the trade inbox writes check `X-API-Key`. Other write routes, including outgoing trade approval, rely on oauth2-proxy and the cluster network, so don't expose the API Service outside the cluster.
-- The draft endpoints read Jobs, pods and pod logs through the Kubernetes API. When the control plane is slow, those calls time out and the draft pages show no run status.
+- The draft endpoints read Jobs, pods and pod logs through the Kubernetes API. A slow control plane slows those endpoints, and the UI times out its calls to them.
 
 ## Related
 
