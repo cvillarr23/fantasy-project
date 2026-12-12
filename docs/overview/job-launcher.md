@@ -281,6 +281,5 @@ See [Job alerts](/infra/cronjob-alerts) for the rule names and how to triage eac
 
 - [Job launcher flow](./flows/job-launcher.md)
 - [Architecture](./architecture.md)
-- [ADR 0001: Unified job launcher](/infra/adr/unified-job-launcher)
 - [Schedules](/infra/schedules)
 - [How bots run](/worker/how-bots-run)
