@@ -1,11 +1,11 @@
 ---
 name: docs-sync
-description: Regenerate docs/overview/project-map.md and check whether docs/overview/architecture.md needs a manual update after closing tickets. Use after closing one or more fantasy-project (or any fantasy-* repo) issues, or when the PostToolUse hook nudges about it.
+description: Regenerate tracker/project-map.md and check whether docs/overview/architecture.md needs a manual update after closing tickets. Use after closing one or more fantasy-project (or any fantasy-* repo) issues, or when the PostToolUse hook nudges about it.
 ---
 
 # docs-sync
 
-Keeps the two living docs (`docs/overview/project-map.md`, generated;
+Keeps the two living docs (`tracker/project-map.md`, generated;
 `docs/overview/architecture.md`, hand-maintained) from drifting after ticket work closes issues.
 
 ## Steps
@@ -15,7 +15,7 @@ Keeps the two living docs (`docs/overview/project-map.md`, generated;
    python3 scripts/gen_project_map.py
    ```
 
-2. `git diff docs/overview/project-map.md` -- if unchanged, nothing to do for the map.
+2. `git diff tracker/project-map.md` -- if unchanged, nothing to do for the map.
 
 3. Read the ticket(s) just closed. If any changed something
    `docs/overview/architecture.md` documents structurally -- a new queue, a new

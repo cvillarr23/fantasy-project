@@ -64,6 +64,17 @@ stateDiagram-v2
     claimed --> expired: draft target past expires_at
 ```
 
+### What counts as verified?
+
+| Action | `verified_complete` when a fresh ESPN read shows |
+|---|---|
+| Waiver | The added player on your roster, and the requested drop gone from it. |
+| Lineup | Every requested slot change. |
+| Trade | The traded players on the expected side of both teams' rosters. |
+| Draft | An explicit confirmation: a matching `SELECTED` result from the draft room or the draft board. A click that only succeeded stays `awaiting_processing`. |
+
+A queue delivery that succeeded never marks an action verified on its own. Core re-checks unresolved waiver, lineup and trade actions against ESPN rosters, and the Activity page can check one again on request.
+
 ## Related
 
 - [Architecture](../architecture.md)

@@ -1,19 +1,17 @@
 ---
-title: infra
-description: GitOps manifests for every service, CronJob schedules, secrets wiring and dashboards.
+title: Infrastructure
+description: "The Helm chart, job catalog, secrets and operations runbooks."
 slug: /
 sidebar_position: 4
 ---
 
-Source: [fantasy-infra](https://github.com/cvillarr23/fantasy-infra).
+The Helm chart, job catalog, secrets and operations runbooks. The source is [fantasy-infra](https://github.com/cvillarr23/fantasy-infra).
 
-GitOps manifests for every service, CronJob schedules, secrets wiring and dashboards.
+:::info[This build doesn't include the fantasy-infra docs]
 
-:::info[Local checkout needed]
+This section is built from `fantasy-infra/docs/`, and this build couldn't find that folder. To include it:
 
-The full documentation comes from `fantasy-infra/docs/`. Clone or update that
-repository beside this site, or set `FANTASY_DOCS_ROOT` to the directory containing
-your source checkouts, then restart the dev server. CI imports the published docs
-from the repository's default branch.
+1. Clone fantasy-infra next to this repository, or set `FANTASY_DOCS_ROOT` to the directory that holds your checkouts.
+2. Restart `npm start`, or run `npm run build` again.
 
 :::

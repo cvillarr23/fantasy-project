@@ -17,7 +17,7 @@ flowchart LR
     nflv[nflverse]
     rumors[RotoWire RSS<br/>Reddit]
     llm[Groq, Gemini,<br/>Ollama]
-    bao[(OpenBao)]
+    store[(Secret store<br/>optional)]
     core[core-pipeline]
     worker[browser-worker]
     espn -->|league reads| core
@@ -27,8 +27,8 @@ flowchart LR
     rumors -->|news items| core
     llm -->|chat| core
     llm -->|digest, trade notes| worker
-    bao -->|External Secrets| core
-    bao -->|External Secrets| worker
+    store -->|External Secrets| core
+    store -->|External Secrets| worker
     ntfy[ntfy]
     worker -->|phone pushes| ntfy
 ```
@@ -42,7 +42,7 @@ flowchart LR
 | nflverse | Play-by-play, usage metrics, schedule | None | Weekly after games finish | [nflverse](./nflverse.md) |
 | LLM providers | Chat, rumor digest, trade notes | API keys (Groq, Gemini). None for Ollama. | Per request, plus daily digest | [LLM providers](./llm-providers.md) |
 | RotoWire and Reddit | News and chatter for rumor signals | None (RSS), app-only OAuth (Reddit) | Every 30 min | [Rumor feeds](./rumor-feeds.md) |
-| OpenBao | Stores and delivers every credential above | Kubernetes auth, through External Secrets | Hourly sync | [OpenBao](./openbao.md) |
+| Secret store (optional) | Stores every credential above and delivers it through External Secrets Operator | Whatever your store and External Secrets Operator use | Hourly sync | [Secret store](./secret-store.md) |
 | ntfy | Phone pushes for failures and trades that need you | Write-only access token | On each event | [ntfy phone notifications](./ntfy.md) |
 
 RabbitMQ is also external to each service but internal to the system. See the [queue contract explorer](/reference/queues).
@@ -57,4 +57,4 @@ RabbitMQ is also external to each service but internal to the system. See the [q
 | nflverse | Metrics for the week are missing | Writes nothing partial. A rerun fills the week. |
 | LLM | Chat or digest text is unavailable | Falls through the provider chain. Scoring and decisions don't depend on it. |
 | Rumor feeds | Fewer rumor signals | Skips the source for that run. |
-| OpenBao | Secret changes don't land | Existing Kubernetes Secrets keep working. |
+| Secret store | Secret changes don't land | Existing Kubernetes Secrets keep working. |

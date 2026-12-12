@@ -1,19 +1,17 @@
 ---
-title: browser-worker
-description: "Execution layer: RabbitMQ consumers that drive ESPN with Playwright, plus the LLM-backed bots."
+title: Browser worker
+description: "The bots that consume core's queues and read from and write to ESPN."
 slug: /
 sidebar_position: 2
 ---
 
-Source: [fantasy-browser-worker](https://github.com/cvillarr23/fantasy-browser-worker).
+The bots that consume core's queues and read from and write to ESPN. The source is [fantasy-browser-worker](https://github.com/cvillarr23/fantasy-browser-worker).
 
-Execution layer: RabbitMQ consumers that drive ESPN with Playwright, plus the LLM-backed bots.
+:::info[This build doesn't include the fantasy-browser-worker docs]
 
-:::info[Local checkout needed]
+This section is built from `fantasy-browser-worker/docs/`, and this build couldn't find that folder. To include it:
 
-The full documentation comes from `fantasy-browser-worker/docs/`. Clone or update that
-repository beside this site, or set `FANTASY_DOCS_ROOT` to the directory containing
-your source checkouts, then restart the dev server. CI imports the published docs
-from the repository's default branch.
+1. Clone fantasy-browser-worker next to this repository, or set `FANTASY_DOCS_ROOT` to the directory that holds your checkouts.
+2. Restart `npm start`, or run `npm run build` again.
 
 :::

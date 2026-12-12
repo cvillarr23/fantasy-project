@@ -1,26 +1,26 @@
 ---
-title: Repository security and public-release settings
+title: Repository security
 description: Actions runners and permissions, dependency updates, and the default-branch ruleset for the public repositories.
 sidebar_position: 6
 ---
 
-This page documents the GitHub Actions runners and permissions, Dependabot and the default-branch ruleset currently in force on all five public repositories.
+This page lists the GitHub Actions runners and permissions, Dependabot setup and default-branch ruleset on all five public repositories. Use it to review a workflow change or to configure a fork the same way.
 
 ## Runners
 
-Every workflow runs on GitHub-hosted runners (`ubuntu-latest`). The `fantasy-*` actions-runner-controller scale sets have been removed. Actions Runner Controller remains on the cluster only for the private `homelab-provisioners` repository.
+Every workflow runs on GitHub-hosted runners (`ubuntu-latest`).
 
 :::danger[No self-hosted runners on a public repository]
 Keep every self-hosted runner off a public repository, even when only trusted events route to it:
 
-- **A fork PR chooses its own runner.** `pull_request` workflows run the YAML from the PR's merge commit, so a fork can set `runs-on: fantasy-runners` itself. Routing jobs in workflow files isn't a boundary.
+- **A fork PR chooses its own runner.** `pull_request` workflows run the YAML from the PR's merge commit, so a fork can set its own `runs-on` label. Routing jobs in workflow files isn't a boundary.
 - **Anyone can trigger issue events.** Opening an issue on a public repository runs the `issues` workflows, and the fork PR approval setting doesn't cover them.
 - **Approval isn't enough.** After you approve a fork PR's workflows, its workflows, scripts and tests run exactly as written.
 
-To bring self-hosted runners back, enforce the policy on the runner itself, where a fork can't change it. For example, a job-started hook in the runner pod can reject fork PRs and issue events.
+A self-hosted runner needs its policy enforced on the runner itself, where a fork can't change it. For example, a job-started hook can reject fork PRs and issue events.
 :::
 
-No job needs access to the cluster. The infra workflows use Helm only to render the chart offline (`helm template`), and publication goes to GHCR and Cloudflare Pages.
+No job needs access to a cluster. The infra workflows use Helm only to render the chart offline (`helm template`), and publication goes to GHCR and Cloudflare Pages.
 
 ## Actions permissions
 
@@ -37,11 +37,11 @@ Workflows declare their permissions explicitly:
 
 For fork PRs, the issue-link check skips labels and comments and reports missing links in the check. Dependabot PRs are exempt from the linked-issue requirement. The check identifies Dependabot by the pull request author, so maintainer activity on a Dependabot PR does not change the exemption.
 
-### Linking to the shared tracker
+### Linking to an issue in fantasy-project
 
-The repo-scoped token can't see closing links to private sibling repositories. The check therefore also accepts a qualified closing reference to the shared `cvillarr23/fantasy-project` tracker in the PR body, such as `Fixes cvillarr23/fantasy-project#N` or its issue URL.
+The check also accepts a qualified closing reference to an issue in `cvillarr23/fantasy-project` in the PR body, such as `Fixes cvillarr23/fantasy-project#<issue>` or the issue's URL.
 
-This fallback checks reference syntax only. Maintainers verify that the referenced tracker issue exists and matches the work.
+For that form, the check verifies the syntax only. Maintainers confirm that the issue exists and matches the work.
 
 ## Dependency updates
 
@@ -61,15 +61,9 @@ Each ecosystem targets the repository root.
 Infra has no dependency manifest or Dockerfile. Dependabot's Docker ecosystem covers Dockerfiles, not Kubernetes manifests, so review Kubernetes image versions separately. Python packages installed directly by infra's workflow steps also need separate review.
 :::
 
-### Deploy-key status
+### Deploy keys
 
-Image publication no longer needs cross-repository SSH credentials. The only deploy key on any of the five repositories is `argocd image updater` on infra. Argo CD Image Updater uses it to commit image digests directly to infra's default branch.
-
-| Status | Where | Secret or key |
-|---|---|---|
-| Removed | core-pipeline, browser-worker, web-ui | `INFRA_DEPLOY_KEY` |
-| Removed | infra | `CI cross-repo deploy key (image-tag bumps)` |
-| Keep | infra | `argocd image updater`, which Argo CD Image Updater uses for git write-back |
+The only deploy key on any of the five repositories is a write-enabled key on infra. Argo CD Image Updater uses it to commit image digests to infra's default branch. Image publication needs no cross-repository credentials.
 
 ## Default-branch ruleset
 
@@ -79,7 +73,7 @@ An active branch ruleset named `default-branch` is enabled on all five repositor
 
 | Rule | Setting |
 |---|---|
-| Pull request before merging | Required. Start with zero required approvals so the single maintainer can merge after checks pass; raise it when more maintainers can review. |
+| Pull request before merging | Required. Zero required approvals, so a maintainer can merge once checks pass. |
 | Conversation resolution | Required. |
 | Status checks | Required, with the branch up to date before merging. Use the GitHub Actions app as the expected source of each check. |
 | Force pushes and branch deletion | Blocked. |
@@ -100,7 +94,7 @@ These existing job names are required checks:
 :::warning[Don't require every workflow]
 Don't require image publication or issue-event jobs on PRs. Infra's validation workflows use path filters, so requiring them globally would block unrelated PRs while their checks stay pending. Keep those workflows enabled and review their results on matching changes.
 
-To require them later, first replace workflow-level path filters with jobs that always report a result, and give duplicate job names unique names.
+To require one of them, first replace its workflow-level path filters with jobs that always report a result, and give duplicate job names unique names.
 :::
 
 ## Other repository settings
@@ -119,10 +113,6 @@ To require them later, first replace workflow-level path filters with jobs that 
 2. Confirm the linked-issue check passes for linked fork PRs, or gives a clear permission message; confirm Dependabot PRs pass without an issue link.
 3. Confirm it fails clearly for unlinked PRs.
 4. Confirm branch deletion and force pushes are rejected.
-
-:::note[Web-ui keeps `master`]
-A future rename must update CI push triggers, publication conditions, badges and documentation links together.
-:::
 
 ## Related
 

@@ -1,5 +1,5 @@
 # Every environment variable the fantasy-* services read, rendered on
-# /installation/configuration. scripts/env-reference.mjs checks this file against the code
+# /reference/configuration. scripts/env-reference.mjs checks this file against the code
 # on every full site build and fails the build when they disagree, so add an entry in the
 # same change that adds a variable.
 #
@@ -107,22 +107,22 @@ variables:
     default: null
     required: "yes"
     secret: true
-    description: Your ESPN league ID. Production keeps it in OpenBao with the session cookies.
-    docs: /installation/configuration#league-team-and-season
+    description: Your ESPN league ID. On Kubernetes it comes from the espn-session-secrets Secret.
+    docs: /reference/configuration#league-team-and-season
   - name: ESPN_TEAM_ID
     repos: [core, worker]
     default: null
     required: "yes"
     secret: true
     description: Your team's ID within the league.
-    docs: /installation/configuration#league-team-and-season
+    docs: /reference/configuration#league-team-and-season
   - name: CURRENT_YEAR
     repos: [core, worker]
     default: "core: the current calendar year; worker: 2026"
     required: yes, for the first refresh (draft_prep_refresh exits without it)
     secret: false
     description: The ESPN season ID, such as 2026.
-    docs: /installation/configuration#league-team-and-season
+    docs: /reference/configuration#league-team-and-season
   - name: ESPN_S2
     repos: [core, worker]
     default: "null (the worker falls back to OpenBao)"
@@ -157,14 +157,14 @@ variables:
     required: "no"
     secret: false
     description: OpenBao path the worker reads espn_s2 and swid from when the cookie variables are unset.
-    docs: /integrations/openbao
+    docs: /integrations/secret-store
   - name: OPENBAO_ESPN_SESSION_STATE_PATH
     repos: [worker]
     default: secret/fantasy/espn-session-state
     required: "no"
     secret: false
     description: OpenBao path for the saved browser session, read by the bots and written by the remote login Job.
-    docs: /integrations/openbao
+    docs: /integrations/secret-store
   - name: OPENBAO_K8S_ROLE
     repos: [worker]
     default: fantasy-browser-worker
@@ -937,13 +937,13 @@ variables:
     default: null
     required: "yes"
     secret: true
-    description: Your public callback URL, ending in /oauth2/callback. Production keeps it in OpenBao.
+    description: Your public callback URL, ending in /oauth2/callback. On Kubernetes it comes from the oauth2-proxy-deployment-config Secret.
   - name: OAUTH2_PROXY_COOKIE_DOMAINS
     repos: [platform]
     default: null
     required: "yes"
     secret: true
-    description: Domain the session cookie is set for. Production keeps it in OpenBao.
+    description: Domain the session cookie is set for. On Kubernetes it comes from the oauth2-proxy-deployment-config Secret.
   - name: GRAFANA_URL
     repos: [ui]
     default: "empty (the web-ui image sets it to nothing)"

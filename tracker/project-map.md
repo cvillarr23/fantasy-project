@@ -1,14 +1,6 @@
----
-title: Project map
-description: Open epics across the fantasy-* repos with their progress and priority, generated from GitHub.
-sidebar_position: 4
----
+# Project map
 
-:::note
-
-Generated from live GitHub state by `scripts/gen_project_map.py` (run it and commit the output whenever epics change -- this is a snapshot, not auto-refreshing).
-
-:::
+> Generated from live GitHub state by `scripts/gen_project_map.py` (run it and commit the output whenever epics change -- this is a snapshot, not auto-refreshing).
 
 ```mermaid
 flowchart TD

@@ -65,10 +65,6 @@ The clicker hands the pick to the running draft sync because ESPN allows one dra
 | Freshness | The route returns 409 if the pick is filled or `expires_at` has passed. The worker skips an expired target with outcome `expired`. |
 | `DRY_RUN` default | **Dry run** for a live draft. A dry run still writes `skipped_dry_run` so the status shows it. |
 
-:::warning[Pick stream key mismatch]
-Draft sync now writes picks to the season-scoped stream `draft_picks:{leagueId}:{seasonId}`. The core listener and its cleanup still use `draft_picks:{leagueId}`. Until [fantasy-core-pipeline#149](https://github.com/cvillarr23/fantasy-core-pipeline/issues/149) lands, check that the listener is receiving picks before relying on auto-publish.
-:::
-
 ## What can you control?
 
 | Control | Effect |

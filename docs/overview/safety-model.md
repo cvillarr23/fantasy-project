@@ -65,7 +65,7 @@ With a gate closed, trade bots still fill or build the request and record exactl
 | `TRADE_SUBMIT_ENABLED` | Worker environment | Off | Sending outgoing offers |
 | `TRADE_RESPONSE_ENABLED` | Worker environment | Off | Accepting or declining incoming offers |
 | `AUTO_PUBLISH_IR_MOVES` | `fantasy-league-config` ConfigMap | `"false"` | Unattended IR move + add chains from the waiver evaluator and rumor actions |
-| Verified-path constants | Worker code (`espn_api.js`) | Empty or false | Write paths not yet confirmed against ESPN's real requests: `VERIFIED_TRADE_RESPONSE_ACTIONS`, `PENDING_TRADE_SHAPE_VERIFIED` and `COUNTER_LINKAGE_VERIFIED` |
+| Verified-path constants | Worker code (`espn_api.js`) | Empty or false | Write paths that haven't been confirmed against ESPN's real requests: `VERIFIED_TRADE_RESPONSE_ACTIONS`, `PENDING_TRADE_SHAPE_VERIFIED` and `COUNTER_LINKAGE_VERIFIED` |
 | Draft auto-publish | `draft_config.auto_publish_enabled`, toggled from the UI | On, with a circuit breaker | Whether the listener publishes picks without a click. A per-pick pause flag lives in Redis. |
 
 The code-level flags are constants, so opening one takes a code change and a new worker image. Turning on `AUTO_PUBLISH_IR_MOVES` follows the [Unattended IR publication](/infra/auto-publish-ir-moves) runbook.
