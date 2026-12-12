@@ -68,4 +68,4 @@ The Job name in the key means each new Job publishes once, while pod retries ins
 
 - [Lineup optimization](/core/decision-pipelines/lineup-optimization): how the solver chooses starters.
 - [Lineup bot](/worker/bots/lineup): the ESPN request and failure modes.
-- [Lineup page](/ui/user-guide/lineup): the manual path.
+- [Gameday](/ui/user-guide/gameday#how-do-i-change-my-lineup): the manual path.

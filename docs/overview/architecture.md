@@ -43,7 +43,7 @@ flowchart LR
 | Job launcher | `fantasy-core-pipeline` | One process, `python -m src.launcher`, that turns schedules, chains, events and on-demand requests into Kubernetes Jobs and records each in `run_log`. The catalog of jobs lives in `fantasy-infra`. See [Job launcher](./job-launcher.md). |
 | Browser worker | `fantasy-browser-worker` | Node.js bots that act on ESPN through its REST API, a Playwright browser or the draft-room WebSocket. See [Browser worker](/worker/). |
 | LLM chain | `fantasy-browser-worker` | Groq, then Gemini, then a self-hosted Ollama. The chain writes trade pitches and rumor digests, and drafts trade packages only when the scored candidate set is unavailable. LLM output never reaches ESPN without human approval. |
-| Infrastructure | `fantasy-infra` | Kustomize manifests for every service and store, the job catalog, dashboards and alerts. |
+| Infrastructure | `fantasy-infra` | The Helm chart that installs every service and store, plus the job catalog, dashboards and alerts. See [Self-host on Kubernetes](../installation/kubernetes.md). |
 
 ## Where is state kept?
 
@@ -81,7 +81,7 @@ The broker pre-declares `lineup_updates`, `waiver_actions` and `draft_targets` w
 
 ## How does a queued message become a running bot?
 
-The worker is not a long-running service. KEDA watches each queue's length and starts one Kubernetes Job per waiting message, up to three at once. Each Job runs `src/index.js`, takes one message at a time and exits after 120 seconds idle. On draft day an overlay keeps one worker warm.
+The worker is not a long-running service. KEDA watches each queue's length and starts one Kubernetes Job per waiting message, up to `worker.maxReplicaCount` at once (3 by default). Each Job runs `src/index.js`, takes one message at a time and exits after `worker.idleExitSeconds` with no message (45 by default). The chart's draft-day values keep one worker warm.
 
 Details, including acknowledgement and retry rules, are in [How bots run](/worker/how-bots-run).
 
@@ -129,28 +129,26 @@ The web UI shows this data in four places:
 
 Clicking a player on Lineup or Matchup opens a popover with Summary, News and Stats tabs. It links to Game details and the Scoring guide.
 
-## How does code reach the cluster?
+## How is it deployed?
 
 ```mermaid
 flowchart LR
-    pr[Merged PR] -->|CI builds| ghcr[(GHCR images)]
-    ghcr -->|new digest| iu[Argo CD<br/>Image Updater]
-    iu -->|commits digest| infra[fantasy-infra<br/>charts/fantasy]
-    infra -->|auto-sync| argo[Argo CD]
-    argo -->|applies| k8s[Kubernetes]
-    bao[(OpenBao)] -->|External Secrets| k8s
+    ci[Service repo CI] -->|images| reg[(Container registry)]
+    reg --> helm["fantasy-infra<br/>Helm chart"]
+    values[/Your values file/] --> helm
+    store[(<secret-store>)] -.->|"External Secrets<br/>(optional)"| k8s
+    helm -->|"helm install,<br/>or a GitOps tool"| k8s[Kubernetes]
 ```
 
 | Step | Detail |
 |---|---|
-| Build | Each service repo's CI pushes an image to GitHub Container Registry. |
-| Image Updater | Watches GHCR and commits each new digest to the Helm chart's `charts/fantasy/values-images.yaml`, as `chore(images): update … [argocd-image-updater]`. |
-| Argo CD | Renders the `charts/fantasy` Helm chart with `values-production.yaml` and `values-images.yaml`, and syncs it automatically on every push. There's no manual `kubectl apply`. |
-| Draft Jobs | The draft API asks the job launcher to start the draft listener and room connector, which are service jobs in the job catalog. They run from the same pinned `CORE_IMAGE` and `WORKER_IMAGE` as every other launched job. |
-| Secrets | External Secrets materializes ESPN cookies, database passwords and API keys from OpenBao. No credential is committed. |
-| Draft day | Adding `values-draft-day.yaml` to the Argo CD Application's value files gives CPU and memory headroom and a warm worker. |
+| Images | Each service repo's CI publishes a container image for core, the worker and the UI. Pin `images.*.digest` in your values for repeatable installs. |
+| Chart | `helm install` renders every service, store, the job launcher and its catalog into one namespace. A GitOps tool such as Argo CD can sync the same chart. |
+| Secrets | With `secrets.provider: existing`, you create the Kubernetes Secrets yourself. With `secrets.provider: externalSecrets`, External Secrets Operator fills them from `<secret-store>`. No credential is committed. |
+| Launched Jobs | The launcher starts every job, including the draft listener and room connector, from the same pinned `CORE_IMAGE` and `WORKER_IMAGE`. |
+| Draft day | Add `values-draft-day.yaml` after your values file for CPU and memory headroom and a warm worker. |
 
-A config change, such as flipping `AUTO_PUBLISH_IR_MOVES`, is a reviewed PR to `fantasy-infra`. See [Unattended IR publication](/infra/auto-publish-ir-moves).
+A configuration change, such as turning on `AUTO_PUBLISH_IR_MOVES`, is a change to your values file. See [Unattended IR publication](/infra/auto-publish-ir-moves) and [Self-host on Kubernetes](../installation/kubernetes.md).
 
 ## How do I see what happened?
 
@@ -164,15 +162,12 @@ A config change, such as flipping `AUTO_PUBLISH_IR_MOVES`, is a reviewed PR to `
 
 `tracking_id` is the human-facing id for one action. Look it up in Activity, then search Loki for it.
 
-## Known fragility
+## Limitations
 
-| Risk | Why it matters |
-|---|---|
-| ESPN's protocol is reverse-engineered | ESPN can change endpoints, selectors or the draft WebSocket without notice. Bots fail closed, but a change stops that action until someone updates the worker. See [ESPN reverse-engineering notes](/worker/espn-reverse-engineering). |
-| ESPN session cookies expire | Every write needs valid `espn_s2` and `SWID` cookies. The Monday session check gives early warning. |
-| Write routes trust the network | `/v1/trigger/*` and the trade inbox writes need `X-API-Key`. Other routes, including outgoing trade approval, rely on oauth2-proxy and the cluster boundary. |
-| RabbitMQ user provisioning | The broker image doesn't create users from environment variables once definitions are loaded. An initContainer renders the user into the definitions on every boot. |
-| Kubernetes calls from the API | The draft endpoints call the Kubernetes API directly. The UI wraps its calls in timeouts because a degraded control plane may never respond. |
+- ESPN's endpoints, page selectors and draft WebSocket are unofficial and can change without notice. Bots fail closed, so a change stops the affected action until the worker is updated. See [ESPN reverse-engineering](/worker/espn-reverse-engineering).
+- Every ESPN write needs valid `espn_s2` and `SWID` cookies, and they expire. The weekly `espn-session-healthcheck` job warns you first; [refresh the cookies](/worker/bots/session-health) when it fails.
+- Only `/v1/trigger/*` and the trade inbox writes check `X-API-Key`. Other write routes, including outgoing trade approval, rely on oauth2-proxy and the cluster network, so don't expose the API Service outside the cluster.
+- The draft endpoints read Jobs, pods and pod logs through the Kubernetes API. A slow control plane slows those endpoints, and the UI times out its calls to them.
 
 ## Related
 

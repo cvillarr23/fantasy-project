@@ -60,6 +60,6 @@ OpenBao runs as a single node and needs a manual unseal after a restart. Back up
 
 ## Related
 
-- [Architecture](../overview/architecture.md#how-does-code-reach-the-cluster)
+- [Architecture](../overview/architecture.md#how-is-it-deployed)
 - [Secrets runbook](/infra/secrets)
 - [No secrets in docs](/contributing/docs-style-guide#no-secrets-or-personal-data)

@@ -1,6 +1,6 @@
 ---
 title: Docs site deploys
-description: How this site is deployed to Cloudflare Pages, how to roll back, and how Cloudflare Access protects it.
+description: How this site is built and deployed to Cloudflare Pages, how to roll back, and how Cloudflare Access protects it.
 sidebar_position: 5
 ---
 
@@ -108,6 +108,47 @@ To change the shared action:
 3. Update the pinned SHA in the four source workflows.
 
 The caller workflows keep the branch and path filters, so dispatch behavior lives in one place.
+
+## How the site is built
+
+### Build-time imports
+
+The site reads each source repo's `docs/` directly, including colocated images and linked assets such as `openapi.json`. The CI checkouts have full history, so the last-updated timestamps and edit links refer to the source repo. The local dev server reads sibling checkouts named `../fantasy-*`; `FANTASY_DOCS_ROOT` overrides the directory containing all four checkouts. Restart the server after adding a checkout. Local pages can reflect uncommitted source changes.
+
+Folders named `superpowers`, `plans` or `working-notes` are excluded from the docs plugins. Don't link to them from published pages.
+
+A push to a source repo's default branch that changes `docs/**` sends the `docs-updated` repository dispatch to the site (see [How the notification works](#how-the-notification-works)). The site rebuilds all four sections, and a nightly build catches missed notifications.
+
+Every source repo's PR template asks **Docs updated?** Update its docs alongside changes to behavior, API, configuration or workflows, or explain why none are needed.
+
+### Web UI component library
+
+The pages under `/ui/components/` are fantasy-web-ui's Storybook build, not docs pages. The docs build runs `npm ci && npm run build-storybook` in the web-ui checkout, then `scripts/add-ui-components.mjs` copies `storybook-static/` into `build/ui/components/` after `docusaurus build`. A build without it gets a placeholder page.
+
+| Task | Do this |
+|---|---|
+| Update the library | Merge the component or story change in fantasy-web-ui. Its dispatch also fires on `src/**` changes. |
+| Preview it locally | Run `npm run build-storybook` in the web-ui checkout, then `npm run build` and `npm run serve` here. `npm start` doesn't include it. |
+| Link to it | Use `pathname:///ui/components/`. A plain `/ui/components/` link fails the broken-link check, because it isn't a docs route. |
+
+### Core API explorer
+
+The pages under `/core/api` are generated, not written. On every `npm run build` and `npm start`, `scripts/gen-core-api.mjs` reads core's `docs/openapi.json`, groups untagged routes by their `/v1/<area>` segment and writes one page per endpoint into the gitignored `generated/` folder. Change the spec in core, not the pages.
+
+| Task | Do this |
+|---|---|
+| Update the explorer | Merge the spec change in core. The next site build picks it up. |
+| Preview a spec change | Run `npm start` with `FANTASY_DOCS_ROOT` pointing at your core checkout. |
+| Edit the landing page | Edit `content/core-api-index.mdx`. |
+| Change sidebar groups | Add `tags` to the route in core. |
+
+The explorer's "Send API request" button is off, because the site is static. Use the running API's own FastAPI `/docs` page for live calls.
+
+### Queue contract explorer
+
+The [queue contract explorer](/reference/queues) renders core's `docs/asyncapi.yaml` with `@asyncapi/react-component`. The site imports the spec at build time from the same `FANTASY_DOCS_ROOT` checkout as core's prose; no broker connection is needed. The component loads in the browser using the package's browser bundle, which includes the parser's browser dependencies. A checkout without the spec shows a placeholder.
+
+Update message fields in core's spec and run its contract tests when publishers change. Keep delivery, idempotency and recovery prose in the source repos, and link to the explorer for field schemas and examples.
 
 ## How do I rebuild or build locally?
 
