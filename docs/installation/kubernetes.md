@@ -71,9 +71,9 @@ kubectl -n $NS create secret generic oauth2-proxy-credentials \
   --from-literal=client-id='<Google client id>' --from-literal=client-secret='<Google client secret>' \
   --from-literal=cookie-secret="$(openssl rand -base64 32 | tr -- '+/' '-_')"
 kubectl -n $NS create secret generic oauth2-proxy-deployment-config \
-  --from-literal=authenticated-emails-list='operator@example.com' \
-  --from-literal=redirect-url='https://draft.example.com/oauth2/callback' \
-  --from-literal=cookie-domain='draft.example.com'
+  --from-literal=authenticated-emails-list='<operator-email>' \
+  --from-literal=redirect-url='https://fantasy.<your-domain>/oauth2/callback' \
+  --from-literal=cookie-domain='fantasy.<your-domain>'
 ```
 
 The `%2f` in `amqp-url` is the default vhost `/`. A bare trailing `/` makes clients ask for an empty vhost, and RabbitMQ refuses the connection. For the LLM keys, see [LLM providers](/integrations/llm-providers). A placeholder key lets the pods start, but the LLM jobs fail until it's real.
@@ -97,12 +97,12 @@ league:
 ingress:
   enabled: true
   className: nginx
-  host: draft.example.com
+  host: fantasy.<your-domain>
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
   tls:
     - secretName: fantasy-tls
-      hosts: [draft.example.com]
+      hosts: [fantasy.<your-domain>]
 ```
 
 To change the job schedules or their `America/Chicago` time zone:
@@ -111,7 +111,7 @@ To change the job schedules or their `America/Chicago` time zone:
 
 The format is in [Schedules](/infra/schedules) and the [job launcher](/overview/job-launcher) overview.
 
-Register `https://draft.example.com/oauth2/callback` with your Google OAuth client, so it matches `redirect-url` exactly.
+Register `https://fantasy.<your-domain>/oauth2/callback` with your Google OAuth client, so it matches `redirect-url` exactly.
 
 ### 4. Install
 
@@ -181,11 +181,7 @@ spec:
     automated: {prune: true, selfHeal: true}
 ```
 
-With this setup, the Secrets from [step 2](#2-create-the-secrets) must exist before the first sync. The original homelab's own values are `values-production.yaml` and `values-draft-day.yaml`, in the same directory.
-
-## Known limits
-
-None at the moment.
+With this setup, the Secrets from [step 2](#2-create-the-secrets) must exist before the first sync.
 
 ## Troubleshooting
 

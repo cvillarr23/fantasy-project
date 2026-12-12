@@ -1,6 +1,6 @@
 ---
 title: LLM providers
-description: The provider and model fallback chain, which features call an LLM, and why scoring and decisions stay deterministic.
+description: The provider and model fallback chain, which features call an LLM, and which parts of the system never do.
 sidebar_position: 5
 ---
 
@@ -43,7 +43,7 @@ The two clients ship slightly different default models. Set `LLM_PROVIDER_PRIORI
 | Gemini | `GEMINI_API_KEY` | Second choice |
 | Ollama | None | Runs in the cluster and starts on demand through a KEDA proxy |
 
-Keys come from [OpenBao](./openbao.md) as environment variables. Local development can fall back to the `bao` CLI.
+Set the keys as the `GROQ_API_KEY` and `GEMINI_API_KEY` environment variables. On Kubernetes they come from the `groq-api-key` and `gemini-api-key` Secrets; see [Secret store](./secret-store.md).
 
 ## Which features use an LLM?
 
@@ -95,6 +95,8 @@ The model's output is advisory. A rumor verdict is only an input to `rumor_actio
 | `GROQ_RPM_LIMIT`, `GEMINI_RPM_LIMIT` | Local request budgets |
 | `LLM_REQUEST_TIMEOUT_SECONDS`, `OLLAMA_REQUEST_TIMEOUT_SECONDS` | Timeouts |
 | `LLM_HISTORY_CAPTURE_CONTENT`, `LLM_CONTENT_RETENTION_DAYS` | Whether to keep prompt text for the Activity page, and for how long |
+
+Chat sessions always record their prompts, context, provider attempts and responses for the Activity page, with credentials redacted. Background LLM calls record only a content hash and size unless `LLM_HISTORY_CAPTURE_CONTENT=true`. Each recorded event is capped at 16,000 characters, and captured content is deleted after `LLM_CONTENT_RETENTION_DAYS` (default 90).
 
 ## Where is the code?
 

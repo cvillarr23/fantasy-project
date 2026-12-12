@@ -8,8 +8,6 @@ ESPN Fantasy is the system of record for your league and the target of every wri
 
 :::warning[Unofficial endpoints and ESPN's terms]
 ESPN publishes no fantasy API. The project uses endpoints seen in ESPN's own web app plus browser automation, so ESPN can change or block them at any time. Automating lineup changes, waivers, trades and drafts may conflict with ESPN's terms of use. You're responsible for compliance and use the project at your own risk. See the [disclaimer](/disclaimer).
-
-The public-release audit decides the final wording of this notice.
 :::
 
 ```mermaid
@@ -66,7 +64,7 @@ ESPN identifies you by two cookies, `espn_s2` and `SWID`. They're your own sessi
 | REST reads and writes, draft WebSocket | The two cookies | Most bots, core ingestion |
 | Rendered pages | A full interactive login saved as browser session state | Trade builder, draft-room DOM fallback |
 
-- **No scripted login.** ESPN's login page is protected against automation. A person logs in, and the credentials are stored in [OpenBao](./openbao.md).
+- **No scripted login.** ESPN's login page is protected against automation. A person logs in, and the credentials are stored as Kubernetes Secrets. See [Secret store](./secret-store.md).
 - **Manual renewal.** Cookies expire without warning. Renewing them is a manual step, described in [Session and auth](/worker/espn/session-and-auth#when-cookies-expire).
 - **Early warning.** The `espn-session-healthcheck` launcher job runs Mondays at 06:00 UTC and fails when the roster page stops rendering.
 
@@ -100,7 +98,7 @@ ESPN's rejection codes are decoded in [Error codes](/worker/espn/error-codes).
 | League and projection ingestion | `fantasy-core-pipeline`, `src/ingestion/` |
 | Read cache, dashboards | `fantasy-core-pipeline`, `src/services/` |
 | ESPN REST client, auth, bots | `fantasy-browser-worker`, `src/bots/` |
-| Credentials in the cluster | `fantasy-infra`, `charts/fantasy/values-production.yaml` (`secrets.externalSecrets`) |
+| Credentials in the cluster | `fantasy-infra`, `charts/fantasy/values.yaml` (`secrets.*`) |
 
 ## Related
 

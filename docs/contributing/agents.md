@@ -4,7 +4,7 @@ description: How AGENTS.md and CLAUDE.md steer coding agents, and what contribut
 sidebar_position: 3
 ---
 
-Coding agents are first-class contributors here. Each repo tells them how to behave through plain Markdown files checked into the repo, so humans and agents follow the same rules.
+Each repository tells coding agents how to work through plain Markdown files checked into the repository, so people and agents follow the same rules.
 
 ## Which file does what
 
@@ -30,21 +30,18 @@ Not every repo has all three. Check the repo root. When a repo has both `AGENTS.
 
 ## Rules that recur across repos
 
-| Rule | Why |
-|---|---|
-| No ticket or issue numbers in code comments, except in a `TODO`. | Comments should explain why. Issue references belong in commits and PR bodies. |
-| No project tracking or implementation history in a README. | READMEs describe current behavior. |
-| Name numeric constants and put units in the name. | Intent stays clear. |
-| Keep cross-repo plans and rollout notes in `fantasy-project`. | Repo docs stay public-facing. |
-| Never put secrets or personal data in code, docs, tests or logs. | Everything here is public. |
-| Run the repo's lint and tests before declaring work done. | See [Checks and tests](./checks.md). |
+- No issue numbers in code comments, except in a `TODO`. Issue references go in commits and pull request bodies.
+- READMEs and `docs/` describe current behavior. Keep project tracking and implementation history out of them.
+- Name numeric constants and put the unit in the name, such as `NFL_STATE_TIMEOUT_MS`.
+- Never put secrets or personal data in code, docs, tests or logs. Every repository is public.
+- Run the repository's lint and tests before declaring work done. See [Checks and tests](./checks.md).
 
 ## Contributing to the guidance files
 
 - Keep each file short and specific to the repo. Link to docs instead of copying them.
-- Add a rule when a mistake repeats, and say why the rule exists.
+- Add a rule when a mistake repeats, and give its reason in one clause.
 - Don't put credentials, internal hostnames or personal paths in them.
-- Describe a rule once. If `CLAUDE.md` and `AGENTS.md` disagree, fix both in the same PR.
+- Describe a rule once. If `CLAUDE.md` and `AGENTS.md` disagree, fix both in the same pull request.
 
 ## Working with an agent
 

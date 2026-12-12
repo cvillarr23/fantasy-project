@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Regenerate the docs site's project map page from live GitHub state.
-Run from anywhere with `gh` authenticated. Writes docs/overview/project-map.md
+"""Regenerate the tracker's project map from live GitHub state.
+Run from anywhere with `gh` authenticated. Writes tracker/project-map.md
 in this repo -- review the diff and commit."""
 import json
 import pathlib
 import subprocess
 
 OWNER = "cvillarr23"
-OUTPUT = pathlib.Path(__file__).resolve().parent.parent / "docs" / "overview" / "project-map.md"
+OUTPUT = pathlib.Path(__file__).resolve().parent.parent / "tracker" / "project-map.md"
 
 def gh_json(*args):
     out = subprocess.run(["gh", *args], capture_output=True, text=True, check=True)
@@ -41,17 +41,9 @@ def sanitize(s):
 def main():
     epics = [get_epic(n) for n in get_epic_numbers()]
     lines = []
-    lines.append("---")
-    lines.append("title: Project map")
-    lines.append("description: Open epics across the fantasy-* repos with their progress and priority, generated from GitHub.")
-    lines.append("sidebar_position: 4")
-    lines.append("---")
+    lines.append("# Project map")
     lines.append("")
-    lines.append(":::note")
-    lines.append("")
-    lines.append("Generated from live GitHub state by `scripts/gen_project_map.py` (run it and commit the output whenever epics change -- this is a snapshot, not auto-refreshing).")
-    lines.append("")
-    lines.append(":::")
+    lines.append("> Generated from live GitHub state by `scripts/gen_project_map.py` (run it and commit the output whenever epics change -- this is a snapshot, not auto-refreshing).")
     lines.append("")
     lines.append("```mermaid")
     lines.append("flowchart TD")

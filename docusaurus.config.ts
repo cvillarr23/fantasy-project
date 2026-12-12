@@ -8,11 +8,24 @@ import {buildReference, metadataPath} from './scripts/env-reference.mjs';
 
 const repoUrl = 'https://github.com/cvillarr23/fantasy-project';
 
+// `title` and `description` make up a section's landing page when a repo's docs have no index page.
 const repositories = [
-  {id: 'core', name: 'fantasy-core-pipeline', branch: 'main', label: 'Core'},
-  {id: 'worker', name: 'fantasy-browser-worker', branch: 'main', label: 'Worker'},
-  {id: 'ui', name: 'fantasy-web-ui', branch: 'master', label: 'UI'},
-  {id: 'infra', name: 'fantasy-infra', branch: 'main', label: 'Infra'},
+  {
+    id: 'core', name: 'fantasy-core-pipeline', branch: 'main', label: 'Core', title: 'Core pipeline',
+    description: 'The FastAPI service, ingestion, scoring and optimization, and the queues it publishes to the worker.',
+  },
+  {
+    id: 'worker', name: 'fantasy-browser-worker', branch: 'main', label: 'Worker', title: 'Browser worker',
+    description: 'The bots that consume core\'s queues and read from and write to ESPN.',
+  },
+  {
+    id: 'ui', name: 'fantasy-web-ui', branch: 'master', label: 'UI', title: 'Web UI',
+    description: 'The React web UI: user guide, developer guide and component library.',
+  },
+  {
+    id: 'infra', name: 'fantasy-infra', branch: 'main', label: 'Infra', title: 'Infrastructure',
+    description: 'The Helm chart, job catalog, secrets and operations runbooks.',
+  },
 ];
 
 const repoDocsSource = (repo: (typeof repositories)[number]) =>
@@ -49,8 +62,8 @@ const repoDocsPlugins: NonNullable<Config['plugins']> = repositories.map((repo) 
       if (available && !['index.md', 'index.mdx'].some((file) => existsSync(path.join(source, file)))) {
         return [{
           type: 'category',
-          label: repo.label,
-          link: {type: 'generated-index', slug: '/'},
+          label: repo.title,
+          link: {type: 'generated-index', slug: '/', title: repo.title, description: repo.description},
           items,
         }];
       }
@@ -82,8 +95,7 @@ const coreApiPlugins: NonNullable<Config['plugins']> = [
         specPath: 'generated/core-api-spec.json',
         outputDir: 'generated/core-api/endpoints',
         sidebarOptions: {groupPathsBy: 'tag', categoryLinkSource: 'tag'},
-        // The API is internal to the cluster and this site is static behind
-        // Cloudflare Access, so browser requests would fail.
+        // The explorer is a static reference; live calls go to the API's own /docs page.
         hideSendButton: true,
       },
     },
@@ -92,7 +104,7 @@ const coreApiPlugins: NonNullable<Config['plugins']> = [
 
 const config: Config = {
   title: 'Fantasy Project',
-  tagline: 'How the fantasy-* services fit together',
+  tagline: 'Install, configure, run and extend the fantasy-* services',
   favicon: 'img/favicon.ico',
 
   future: {
@@ -173,7 +185,7 @@ const config: Config = {
         },
       };
     },
-    // Renders docs/installation/env-vars.yaml with where each variable is read, and checks
+    // Renders docs/reference/env-vars.yaml with where each variable is read, and checks
     // it against the source checkouts (scripts/env-reference.mjs).
     function envReference() {
       const root = path.resolve(process.env.FANTASY_DOCS_ROOT ?? '..');
@@ -183,7 +195,7 @@ const config: Config = {
         async loadContent() {
           const reference = buildReference(root, {scanRepos: process.env.FANTASY_DOCS_SITE_ONLY !== 'true'});
           if (reference.problems.length > 0) {
-            const message = `Environment variable reference is out of date (docs/installation/env-vars.yaml):\n${reference.problems.map((p) => `  - ${p}`).join('\n')}`;
+            const message = `Environment variable reference is out of date (docs/reference/env-vars.yaml):\n${reference.problems.map((p) => `  - ${p}`).join('\n')}`;
             if (process.env.FANTASY_DOCS_REQUIRED === 'true') throw new Error(message);
             console.warn(message);
           }
@@ -236,10 +248,10 @@ const config: Config = {
           ],
         },
         {
-          title: 'Planning',
+          title: 'Project',
           items: [
-            {label: 'Wayfinder map', href: `${repoUrl}/issues/1`},
             {label: 'fantasy-project', href: repoUrl},
+            {label: 'Contributing', to: '/contributing/'},
           ],
         },
         {

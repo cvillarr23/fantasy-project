@@ -1,19 +1,17 @@
 ---
-title: web-ui
-description: React and TypeScript console for lineups, moves, standings and activity.
+title: Web UI
+description: "The React web UI: user guide, developer guide and component library."
 slug: /
 sidebar_position: 3
 ---
 
-Source: [fantasy-web-ui](https://github.com/cvillarr23/fantasy-web-ui).
+The React web UI: user guide, developer guide and component library. The source is [fantasy-web-ui](https://github.com/cvillarr23/fantasy-web-ui).
 
-React and TypeScript console for lineups, moves, standings and activity.
+:::info[This build doesn't include the fantasy-web-ui docs]
 
-:::info[Local checkout needed]
+This section is built from `fantasy-web-ui/docs/`, and this build couldn't find that folder. To include it:
 
-The full documentation comes from `fantasy-web-ui/docs/`. Clone or update that
-repository beside this site, or set `FANTASY_DOCS_ROOT` to the directory containing
-your source checkouts, then restart the dev server. CI imports the published docs
-from the repository's default branch.
+1. Clone fantasy-web-ui next to this repository, or set `FANTASY_DOCS_ROOT` to the directory that holds your checkouts.
+2. Restart `npm start`, or run `npm run build` again.
 
 :::

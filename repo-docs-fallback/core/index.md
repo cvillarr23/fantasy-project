@@ -1,19 +1,17 @@
 ---
-title: core-pipeline
-description: "FastAPI control plane: ingestion, VORP and optimization, the API gateway and the only RabbitMQ publisher."
+title: Core pipeline
+description: "The FastAPI service, ingestion, scoring and optimization, and the queues it publishes to the worker."
 slug: /
 sidebar_position: 1
 ---
 
-Source: [fantasy-core-pipeline](https://github.com/cvillarr23/fantasy-core-pipeline).
+The FastAPI service, ingestion, scoring and optimization, and the queues it publishes to the worker. The source is [fantasy-core-pipeline](https://github.com/cvillarr23/fantasy-core-pipeline).
 
-FastAPI control plane: ingestion, VORP and optimization, the API gateway and the only RabbitMQ publisher.
+:::info[This build doesn't include the fantasy-core-pipeline docs]
 
-:::info[Local checkout needed]
+This section is built from `fantasy-core-pipeline/docs/`, and this build couldn't find that folder. To include it:
 
-The full documentation comes from `fantasy-core-pipeline/docs/`. Clone or update that
-repository beside this site, or set `FANTASY_DOCS_ROOT` to the directory containing
-your source checkouts, then restart the dev server. CI imports the published docs
-from the repository's default branch.
+1. Clone fantasy-core-pipeline next to this repository, or set `FANTASY_DOCS_ROOT` to the directory that holds your checkouts.
+2. Restart `npm start`, or run `npm run build` again.
 
 :::

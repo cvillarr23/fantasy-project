@@ -1,10 +1,10 @@
 ---
 title: Docs site deploys
-description: How this site is built and deployed to Cloudflare Pages, how to roll back, and how Cloudflare Access protects it.
+description: How this site is built and deployed to Cloudflare Pages, how to rebuild it, and how to roll back a bad deploy.
 sidebar_position: 5
 ---
 
-This site is served by the Cloudflare Pages project `fantasy-project`, behind Cloudflare Access. Only the owner's identity can read it. Use this page to understand a deploy, rotate its credentials, roll back or build locally.
+This site is served by the Cloudflare Pages project `fantasy-project`. Use this page to understand a deploy, rotate its credentials, rebuild, roll back or build locally.
 
 | Hostname | What it serves |
 |---|---|
@@ -13,8 +13,8 @@ This site is served by the Cloudflare Pages project `fantasy-project`, behind Cl
 | `<hash>.<pages-subdomain>.pages.dev` | One specific deployment. |
 | `<branch>.<pages-subdomain>.pages.dev` | The latest preview of a branch. |
 
-:::note[The Pages subdomain isn't the project name]
-Pages appends a suffix when the plain name is taken, because `fantasy-project.pages.dev` belongs to another account. Copy the subdomain from the project, not from its name.
+:::note[The Pages subdomain isn't always the project name]
+Pages appends a suffix when the plain `<project>.pages.dev` name is taken. Copy the subdomain from the project's dashboard, not from its name.
 :::
 
 ## How do deploys work?
@@ -56,11 +56,9 @@ The deploy job uses two repository Actions secrets.
 Pages tokens can't be limited to one project. Keep this token in GitHub secrets only, and roll it in the dashboard if it leaks.
 :::
 
-### Why automatic builds are off
+### Automatic Git builds are off
 
-The project was created with Cloudflare's Git integration, and a Git-connected project can't be converted to Direct Upload. Actions is the only deploy path, so automatic builds are turned off.
-
-Under **Settings → Builds → Branch control**, production deployments are off and preview branches are set to **None**. Don't turn them back on: the Git integration can't check out the other private repositories, so its builds would leave out their docs.
+Actions is the only deploy path. In the Pages project, under **Settings → Builds → Branch control**, production deployments are off and preview branches are set to **None**. Keep them off: a Pages Git build checks out only this repository, so it would leave out the other sections.
 
 ### Deploy by hand
 
@@ -76,19 +74,18 @@ CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<account-id> \
 
 These credentials are separate from the Cloudflare deploy token and the build's repository-scoped `GITHUB_TOKEN`.
 
-| Secret | Stored in | Fine-grained PAT access |
+| Secret | Stored in | Value |
 |---|---|---|
-| `DOCS_SITE_DISPATCH_TOKEN` | Each of the four source repos | Contents: write, limited to fantasy-project only |
+| `DOCS_SITE_DISPATCH_TOKEN` | Each of the four source repos | A fine-grained personal access token with **Contents: write** on fantasy-project only |
 
-### Create and store the dispatch token
+### Rotate the dispatch token
 
-1. Open **GitHub Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
-2. Create a fine-grained PAT. Select resource owner `cvillarr23`, only the repositories and permissions in the table, and an expiration date.
-3. Store the token with `gh secret set DOCS_SITE_DISPATCH_TOKEN --repo cvillarr23/<repo>` and paste it at the hidden prompt. Use the same dispatch token in all four source repos.
-4. Renew the token and replace the secrets before it expires.
+1. Create a fine-grained personal access token with access to fantasy-project only, the **Contents: write** permission and an expiration date.
+2. In each source repo, store it with `gh secret set DOCS_SITE_DISPATCH_TOKEN --repo cvillarr23/<repo>` and paste it at the hidden prompt.
+3. Replace the secrets before the token expires.
 
-:::warning[Use dedicated tokens]
-Never reuse the broader CLI login token for these automations. The dispatch endpoint requires Contents: write, and the source workflows have no permissions on their own `GITHUB_TOKEN`.
+:::warning[Use a dedicated token]
+Don't reuse a broader personal token for this. The dispatch endpoint needs Contents: write, and the source workflows have no permissions on their own `GITHUB_TOKEN`.
 :::
 
 The checkout actions don't persist their credentials in git configuration.
@@ -99,7 +96,7 @@ Each source repo has `.github/workflows/docs-site-dispatch.yml`. It calls the sh
 
 After a docs change lands on a source repo's default branch (`master` for web-ui, `main` for the others), the action sends `docs-updated` with the caller's repository and commit SHA. These fields are diagnostic only: the build always checks out all four default branches and doesn't execute payload values. You can run a source workflow manually to retry a notification.
 
-Because fantasy-project is private, its **Settings → Actions → General → Access** is set to **Accessible from repositories owned by cvillarr23**. GitHub supplies a short-lived read credential to download the shared action, and the dispatch PAT is used only for sending the event. This sharing setting applies to private repos owned by the same user.
+The dispatch token is used only to send the event.
 
 To change the shared action:
 
@@ -185,20 +182,3 @@ curl -X POST -H "Authorization: Bearer <token>" \
 :::note[A rollback is temporary]
 It lasts until the next push to `main`. To make it stick, revert the bad commit on `main` as well.
 :::
-
-## Cloudflare Access
-
-A single Access application, with an allow policy for the owner's identity only, covers all three hostname patterns:
-
-- `<docs-hostname>`
-- `<pages-subdomain>.pages.dev`
-- `*.<pages-subdomain>.pages.dev`
-
-:::warning[Two pages.dev gotchas]
-- The **access policy** switch in the Pages project settings only protects the `*.` preview hostnames. The bare `<pages-subdomain>.pages.dev` hostname also serves production, so add it to the Access application separately. Otherwise production is public on the Pages subdomain even while the custom domain is protected.
-- The subdomain is whatever Pages assigned when the project was created. Copy it from the project, not from the project name, when adding Access hostnames or redirects.
-:::
-
-To check Access, open each hostname in a private window, including a deep link such as `/overview/` and `/search-index.json`. Every request should redirect to the Access login.
-
-Making the site public means deleting the Access application. The go-public ticket covers that.

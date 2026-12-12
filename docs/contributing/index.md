@@ -4,27 +4,27 @@ description: How to propose, build and ship a change across the fantasy-* reposi
 sidebar_position: 0
 ---
 
-Fantasy Project is four code repositories plus this docs and planning repo. This is a personal project shown as a portfolio piece, not an open call for contributions. This section documents how the author, and any coding agent working for them, takes a change from idea to merged PR.
+Fantasy Project is four code repositories plus this docs repository. This section covers how to take a change from an issue to a merged pull request, whether you write it yourself or with a coding agent.
 
 :::tip[The short version]
-Find or open an issue → branch → write the test first → run the repo's checks → open a PR that closes the issue and updates `docs/`.
+Find or open an issue → branch → write the test first → run the repository's checks → open a pull request that closes the issue and updates `docs/`.
 :::
 
 ```mermaid
 flowchart LR
-    I[Issue in an epic] --> B[Branch]
+    I[Issue] --> B[Branch]
     B --> T[Failing test]
     T --> C[Code + docs]
     C --> K[Local checks]
-    K --> P[PR: Fixes #N]
+    K --> P[Pull request that closes the issue]
     P --> M[Merge to default branch]
     M --> D[Docs site rebuilds]
 ```
 
 | I want to… | Read |
 |---|---|
-| Pick up or file work | [Tracker and ticket workflow](./workflow.md) |
-| Know what to run before a PR | [Checks and tests per repo](./checks.md) |
+| Open an issue, branch, commit and open a pull request | [Branches, commits and pull requests](./workflow.md) |
+| Know what to run before a pull request | [Checks and tests per repo](./checks.md) |
 | Understand `AGENTS.md` and `CLAUDE.md` | [Agent conventions](./agents.md) |
 | Write or edit a docs page | [Docs style guide](./docs-style-guide.md) |
 | Deploy or preview the docs site | [Docs site deploys](./docs-site-deploys.md) |

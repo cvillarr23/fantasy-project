@@ -1,6 +1,6 @@
-// Builds the environment variable reference on /installation/configuration and checks
+// Builds the environment variable reference on /reference/configuration and checks
 // it against the code. Descriptions, defaults and flags are hand-written in
-// docs/installation/env-vars.yaml; this script scans the four source checkouts for the
+// docs/reference/env-vars.yaml; this script scans the four source checkouts for the
 // variables each one reads (and fantasy-infra's rendered Helm chart for the ones production
 // sets) and reports
 // any disagreement. The site build runs it through the envReference plugin in
@@ -12,7 +12,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import yaml from 'js-yaml';
 
 const siteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const metadataPath = path.join(siteRoot, 'docs/installation/env-vars.yaml');
+export const metadataPath = path.join(siteRoot, 'docs/reference/env-vars.yaml');
 
 const NAME = '([A-Z][A-Z0-9_]*)';
 // A trailing `=` (but not `==`) marks an assignment, which sets a variable rather than reading it.
@@ -293,7 +293,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   }
   const problems = diff(loadMetadata(), scan(root));
   if (problems.length > 0) {
-    console.error(`Environment variable reference is out of date (docs/installation/env-vars.yaml):\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+    console.error(`Environment variable reference is out of date (docs/reference/env-vars.yaml):\n${problems.map((p) => `  - ${p}`).join('\n')}`);
     process.exit(1);
   }
   console.log('Environment variable reference matches the code.');

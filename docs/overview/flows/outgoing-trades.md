@@ -4,7 +4,13 @@ description: How a trade scan stages a proposal, and how a human approval turns 
 sidebar_position: 4
 ---
 
-Every day, the core `trade_candidates` job enumerates and scores every 1-for-1, 2-for-1 and 1-for-2 trade across the league. It runs again just before each scan. Twice a week the trade scan takes the best proposable candidates, up to three per team, re-scores each one live, and stages the best as unsent offers. When the candidate set is missing, empty, malformed or more than 36 hours old, the scan falls back to asking an LLM for packages. In both cases the LLM writes the pitch from score evidence, and nothing goes to the other manager until you approve that exact offer. Each staged proposal is also an [approval run](../job-launcher.md#approval-runs) that shows as **Waiting for you** on the Runs tab. A scan that finishes without error dismisses every proposal an earlier scan staged that you haven't approved, so the list only ever shows the latest batch. A proposal you leave alone expires at the next scan, or after 72 hours if that is sooner. You can also dismiss one yourself from its card. Approving sends the offer as a `trade-submit` launcher run, so the send has a run row, an alert and a place in the `espn-session` group. The Trades page browses the same candidate set in its trade finder.
+A trade scan stages up to three proposals per team as unsent offers, and nothing goes to the other manager until you approve that exact offer. Approving sends the offer as a `trade-submit` launcher run, so the send has a run row, an alert and a place in the `espn-session` group.
+
+- **Candidates.** Every day, the core `trade_candidates` job enumerates and scores every 1-for-1, 2-for-1 and 1-for-2 trade across the league. It runs again just before each scan. The Trades page browses the same candidate set in its trade finder.
+- **Scan.** Twice a week the trade scan takes the best proposable candidates, re-scores each one live, and stages the best as unsent offers.
+- **LLM fallback.** When the candidate set is missing, empty, malformed or more than 36 hours old, the scan asks an LLM for packages instead. In both cases the LLM writes the pitch from score evidence.
+- **Approval run.** Each staged proposal is an [approval run](../job-launcher.md#approval-runs) that shows as **Waiting for you** on the Runs tab.
+- **Expiry.** A scan that finishes without error dismisses every unapproved proposal from an earlier scan, so the list shows only the latest batch. A proposal you leave alone expires at the next scan, or after 72 hours if that is sooner. You can also dismiss one from its card.
 
 ```mermaid
 sequenceDiagram
