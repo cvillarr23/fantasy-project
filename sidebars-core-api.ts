@@ -3,6 +3,11 @@ import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 // sidebar path is present before the generator has run.
 import apisidebar from './generated/core-api/endpoints/sidebar';
 
-const sidebars: SidebarsConfig = {apisidebar};
+// The landing page (content/core-api-index.mdx, copied to index.mdx) has to be in the
+// sidebar too: a page outside every sidebar renders without one, so /core/api would
+// show no endpoint navigation.
+const sidebars: SidebarsConfig = {
+  apisidebar: [{type: 'doc', id: 'index', label: 'Overview'}, ...apisidebar],
+};
 
 export default sidebars;
