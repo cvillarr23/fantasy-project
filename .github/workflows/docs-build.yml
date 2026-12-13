@@ -78,6 +78,10 @@ jobs:
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
           version: 'v3.19.0'
+      - name: Check page front matter
+        uses: ./.github/actions/check-front-matter
+        with:
+          paths: docs content .repo-docs/*/docs
       - run: npm ci
       - run: npm run test:actions
       - run: npm run build
@@ -151,7 +155,7 @@ jobs:
             const marker = "<!-- docs-preview -->";
             const lines = [
               marker,
-              "**Docs preview** (behind Cloudflare Access)",
+              "**Docs preview** (sign-in may be required)",
               "",
               "| | |",
               "|---|---|",

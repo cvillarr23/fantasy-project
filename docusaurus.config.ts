@@ -11,19 +11,19 @@ const repoUrl = 'https://github.com/cvillarr23/fantasy-project';
 // `title` and `description` make up a section's landing page when a repo's docs have no index page.
 const repositories = [
   {
-    id: 'core', name: 'fantasy-core-pipeline', branch: 'main', label: 'Core', title: 'Core pipeline',
+    id: 'core', name: 'fantasy-core-pipeline', branch: 'main', title: 'Core pipeline',
     description: 'The FastAPI service, ingestion, scoring and optimization, and the queues it publishes to the worker.',
   },
   {
-    id: 'worker', name: 'fantasy-browser-worker', branch: 'main', label: 'Worker', title: 'Browser worker',
+    id: 'worker', name: 'fantasy-browser-worker', branch: 'main', title: 'Browser worker',
     description: 'The bots that consume core\'s queues and read from and write to ESPN.',
   },
   {
-    id: 'ui', name: 'fantasy-web-ui', branch: 'master', label: 'UI', title: 'Web UI',
+    id: 'ui', name: 'fantasy-web-ui', branch: 'master', title: 'Web UI',
     description: 'The React web UI: user guide, developer guide and component library.',
   },
   {
-    id: 'infra', name: 'fantasy-infra', branch: 'main', label: 'Infra', title: 'Infrastructure',
+    id: 'infra', name: 'fantasy-infra', branch: 'main', title: 'Infrastructure',
     description: 'The Helm chart, job catalog, secrets and operations runbooks.',
   },
 ];
@@ -226,7 +226,7 @@ const config: Config = {
           docsPluginId: repo.id,
           sidebarId: 'docs',
           position: 'left' as const,
-          label: repo.label,
+          label: repo.title,
         })),
         {
           href: repoUrl,

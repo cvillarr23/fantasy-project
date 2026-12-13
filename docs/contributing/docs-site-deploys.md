@@ -106,6 +106,12 @@ To change the shared action:
 
 The caller workflows keep the branch and path filters, so dispatch behavior lives in one place.
 
+### Front-matter check
+
+A page with invalid front matter, such as an unquoted colon in a `description`, breaks the site build. Each source repo's CI also runs the shared composite action `cvillarr23/fantasy-project/.github/actions/check-front-matter`, pinned to a full commit SHA. It parses the front matter of every Markdown page under `docs/` and fails the pull request with the file name and line when the YAML is invalid or `title` or `description` is missing. Quote any description that contains a colon.
+
+To run it locally, use `python3 .github/actions/check-front-matter/check.py docs` from a fantasy-project checkout, with `pyyaml` installed.
+
 ## How the site is built
 
 ### Build-time imports

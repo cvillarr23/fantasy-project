@@ -1,0 +1,20 @@
+name: Check front matter
+description: Fail when a Markdown page's front matter is missing, isn't valid YAML or lacks a title or description.
+
+inputs:
+  paths:
+    description: Space-separated folders to scan for Markdown pages.
+    required: false
+    default: docs
+
+runs:
+  using: composite
+  steps:
+    - name: Check the front matter
+      shell: bash
+      env:
+        PAGE_PATHS: ${{ inputs.paths }}
+      run: |
+        python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet 'pyyaml==6.0.3'
+        # shellcheck disable=SC2086
+        python3 "$GITHUB_ACTION_PATH/check.py" $PAGE_PATHS

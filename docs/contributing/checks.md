@@ -20,6 +20,10 @@ For a bug fix, add a test that fails for the reported reason. For a feature, add
 | fantasy-infra | `main` | Helm 3, Python 3 | `helm lint charts/fantasy -f charts/fantasy/values-production.yaml -f charts/fantasy/values-images.yaml` · `python3 -m unittest discover tests` · `python3 scripts/generate-schedules.py --check` · `python3 scripts/generate-launcher-alerts.py --check` · `./tests/launcher_alerts/run.sh` |
 | fantasy-project | `main` | Node (see `.nvmrc`) | `npm ci` · `npm run test:actions` · `npm run build` |
 
+:::note[Front matter]
+Every source repo also runs the shared [front-matter check](docs-site-deploys.md#front-matter-check) on `docs/`, and fantasy-project runs it on every repo's docs during the site build.
+:::
+
 :::note[What blocks a merge]
 In core-pipeline only `pytest` fails CI; `black` and `mypy` report drift without blocking, but keep them clean. Infra's validation workflows use path filters, so they run only on matching changes.
 :::
