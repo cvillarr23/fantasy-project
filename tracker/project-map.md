@@ -11,7 +11,7 @@ flowchart TD
     E113["Live game status and player news<br/>27/28 done &middot; medium"]
     E128["Draft Day 2027<br/>0/2 done &middot; low"]
     E130["2027 season readiness<br/>0/4 done &middot; low"]
-    E132["Professional external documentation<br/>5/6 done &middot; medium"]
+    E132["Professional external documentation<br/>8/8 done &middot; medium"]
     E133["Demo website<br/>0/0 done &middot; medium"]
     E7 -.->|relates to: fantasy-infra#76 queue launcher| E11
 ```
@@ -25,7 +25,7 @@ flowchart TD
 | [Live game status and player news](https://github.com/cvillarr23/fantasy-project/issues/113) | 27/28 | medium |
 | [Draft Day 2027](https://github.com/cvillarr23/fantasy-project/issues/128) | 0/2 | low |
 | [2027 season readiness](https://github.com/cvillarr23/fantasy-project/issues/130) | 0/4 | low |
-| [Professional external documentation](https://github.com/cvillarr23/fantasy-project/issues/132) | 5/6 | medium |
+| [Professional external documentation](https://github.com/cvillarr23/fantasy-project/issues/132) | 8/8 | medium |
 | [Demo website](https://github.com/cvillarr23/fantasy-project/issues/133) | 0/0 | medium |
 
 Cross-epic dependencies are wired via native GitHub `blocked-by`, not shown in the diagram above except where noted -- query them directly:
