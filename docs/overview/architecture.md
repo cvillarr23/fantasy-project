@@ -52,7 +52,7 @@ flowchart LR
 | Postgres (TimescaleDB) | Players, projections, `weekly_stats` VORP, `league_rosters`, `draft_picks`, rumor signals | Core ingestion |
 | Postgres: activity tables | `activity_actions`, `activity_outbox`, `activity_events`: each queued action, its pending message and its timeline | Core API, worker |
 | Postgres: run tables | `run_log` (one row per job run), `job_overrides` (pauses), `launcher_heartbeat` | Launcher, jobs |
-| Postgres: audit tables | `bot_decisions` (why core published) and `execution_log` (what the worker did, trade inbox rows, trade claims) | Core API, worker |
+| Postgres: audit tables | `bot_decisions` (why core published) and `execution_log` (what the worker did, the outcome of each scheduled Python job, trade inbox rows, trade claims) | Core API, worker |
 | Redis | Draft-day pick stream, draft board, per-pick pause flags, draft-sync health; the `live:*` snapshot of this week's games | Draft sync, draft listener, live poller, core API |
 | RabbitMQ | Durable work queues, one per action type, plus `job_runs` (run commands) and the `job_events` topic | Core publishes, worker consumes. The launcher consumes `job_runs` and `job_events`. |
 
