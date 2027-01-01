@@ -56,7 +56,7 @@ jobs:
       # The component library is published at /ui/components/ (scripts/add-ui-components.mjs).
       # web-ui's CI runs on Node 22, so build it with that before switching to the site's Node.
       - name: Set up Node for the web-ui component library
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: npm
@@ -70,7 +70,7 @@ jobs:
           cp -R .repo-docs/fantasy-web-ui "$build_dir"
           (cd "$build_dir" && npm ci && npm run build-storybook)
           mv "$build_dir/storybook-static" .repo-docs/fantasy-web-ui/storybook-static
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -114,7 +114,7 @@ jobs:
     steps:
       # Checked out only for the pinned wrangler in package-lock.json.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
